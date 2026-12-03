@@ -204,6 +204,8 @@ public partial class MainWindow : Window
             CommonGrid.RestoreLayout(view.CommonLayout);
             HitsGrid.SetRows(display.Results.Hits);
             CommonGrid.SetRows(display.Results.Common);
+            ExportCsv.IsEnabled = view.Document.Snapshot != null &&
+                (HitsGrid.Items.Count > 0 || (display.Results.ShowCommon && CommonGrid.Items.Count > 0));
             var hit = display.Results.Hits.FirstOrDefault(row => row.Entry.Id == view.SelectedId);
             var common = display.Results.Common.FirstOrDefault(row => row.Entry.Id == view.SelectedId);
             HitsGrid.SelectedItem = hit;
@@ -305,7 +307,7 @@ public partial class MainWindow : Window
             target.Save(export, overwriteApproved: target.Exists);
             MessageBox.Show(this, export.Message, "CSV export", MessageBoxButton.OK, MessageBoxImage.Information);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or InvalidDataException)
         {
             MessageBox.Show(this, $"CSV was not exported. {ex.Message}", "CSV export",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
