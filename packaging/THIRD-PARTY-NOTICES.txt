@@ -1,0 +1,16 @@
+M365 Endpoint Inspector — third-party software notices
+======================================================
+
+Application dependency inventory
+---------------------------------
+The WPF application project and its project-reference closure declare no
+PackageReference items. The published self-contained application includes
+the .NET runtime and Windows Desktop/WPF framework assemblies supplied by
+Microsoft. The MSI includes the license and notice files supplied by the
+matching restored runtime packs under Licenses/<pack>/<version>/.
+Inspect those files for the exact runtime notices applicable to this build.
+
+No WiX runtime components are shipped in this MSI. WiX is a build-time tool.
+The project's MIT license is included as LICENSE. The source repository's
+third-party license set should be revisited whenever a NuGet dependency or
+other bundled third-party software is added.
