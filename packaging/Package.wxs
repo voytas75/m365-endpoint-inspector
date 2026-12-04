@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="M365 Endpoint Inspector"
+           Manufacturer="Wojciech Napierała"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="A9E83C98-8C99-4B2C-9C95-FF7B94321951"
+           Language="1033"
+           Codepage="1250"
+           Scope="perMachine">
+    <SummaryInformation Description="M365 Endpoint Inspector for Windows" Manufacturer="Wojciech Napierała" Codepage="1250" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="licenses/License.rtf" />
+    <Icon Id="AppIcon.ico" SourceFile="../src/M365.EndpointInspector.Wpf/Assets/AppIcon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="M365 Endpoint Inspector">
+        <Component Id="MainExecutable" Guid="*">
+          <File Id="AppExe" Source="$(var.PublishDir)M365.EndpointInspector.Wpf.exe" KeyPath="yes" />
+          <Shortcut Id="StartMenuShortcut" Directory="AppProgramsFolder" Name="M365 Endpoint Inspector" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="AppIcon.ico" />
+          <RemoveFolder Id="RemoveMenuFolder" Directory="AppProgramsFolder" On="uninstall" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppProgramsFolder" Name="M365 Endpoint Inspector" />
+    </StandardDirectory>
+    <Feature Id="Complete" Title="M365 Endpoint Inspector" Level="1">
+      <ComponentGroupRef Id="Payload" />
+      <ComponentRef Id="MainExecutable" />
+
+    </Feature>
+  </Package>
+  <Fragment>
+    <ComponentGroup Id="Payload" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDir)**\*">
+        <Exclude Files="$(var.PublishDir)**\*.pdb" />
+        <Exclude Files="$(var.PublishDir)M365.EndpointInspector.Wpf.exe" />
+      </Files>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

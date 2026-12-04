@@ -25,6 +25,8 @@ To try the Windows x64 release candidate, extract the entire ZIP to a writable f
 
 **Reachability** runs DNS, direct TCP and HTTPS checks on request. An HTTP response does not prove service health. Successful HTTPS tunneling through a Windows system proxy has not been verified. **Open Microsoft 365 connectivity test** opens the official site in the default browser without passing targets or results.
 
+For Windows MSI installation and clean-machine testing, see [Windows MSI packaging](packaging/README.md). The MSI installs the self-contained x64 application; it does not require the .NET Desktop Runtime.
+
 On Windows, with the .NET SDK specified in `global.json`, run these commands from the repository directory:
 
 ```powershell
