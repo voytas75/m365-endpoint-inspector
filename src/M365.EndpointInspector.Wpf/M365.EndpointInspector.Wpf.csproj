@@ -5,6 +5,7 @@
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Assets/AppIcon.ico</ApplicationIcon>
     <Nullable>enable</Nullable>
+    <DefineConstants Condition="'$(OfflineTcpDemo)' == 'true'">$(DefineConstants);OFFLINE_TCP_DEMO</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets/AppIcon.ico" />

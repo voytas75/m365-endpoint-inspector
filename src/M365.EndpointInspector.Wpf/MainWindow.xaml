@@ -88,9 +88,9 @@
                     <TextBlock Text="{Binding Label}" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
                 </StackPanel>
                 <StackPanel x:Name="SourceActions" DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Content="_Download from Internet" Click="Download_Click"/>
+                    <Button x:Name="DownloadFeed" Content="_Download from Internet" Click="Download_Click"/>
                     <Button Content="_Open file" Click="OpenFile_Click" Margin="8,0,0,0"/>
-                    <Button Content="Reachabili_ty…" Click="Reachability_Click" Margin="8,0,0,0"/>
+                    <Button x:Name="ReachabilityAction" Content="Reachabili_ty…" Click="Reachability_Click" Margin="8,0,0,0"/>
                     <Button x:Name="ExportCsv" Content="_Export CSV…" Click="ExportCsv_Click" IsEnabled="False" Margin="8,0,0,0"/>
                     <Menu VerticalAlignment="Center" Margin="12,0,0,0">
                         <MenuItem Header="_More">
@@ -247,6 +247,8 @@
                         <Button x:Name="Memberships" Content="Show all target IDs" Click="Memberships_Click"
                                 ToolTip="Search for this domain or IP range across all service areas." Margin="6,0,0,0"/>
                     </DockPanel>
+                    <Button DockPanel.Dock="Top" x:Name="FeedTcpAction" Content="Check entry TCP…" Click="FeedTcp_Click"
+                            HorizontalAlignment="Left" Margin="0,0,0,4" Visibility="Collapsed"/>
                     <TextBox Text="{Binding RawJson, Mode=OneWay, FallbackValue='Select a row to read JSON details.'}"
                              IsReadOnly="True" FontFamily="Consolas" FontSize="12" IsUndoEnabled="False"
                              HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"

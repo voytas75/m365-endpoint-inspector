@@ -24,6 +24,16 @@ internal static class Program
 
     private static async Task<int> Main(string[] args)
     {
+        if (args is ["--feed-tcp"])
+        {
+            await FeedTcpCases.Run();
+            Console.WriteLine("PASS offline feed-entry TCP selection, validation, explicit execution, failure and timeout");
+            string artifacts = Environment.GetEnvironmentVariable("M365_TEST_ARTIFACT_ROOT") ?? Path.GetTempPath();
+            using var fixture = new Fixture(Path.Combine(artifacts, "feed-tcp-startup", Guid.NewGuid().ToString("N")));
+            await VerifyEmptyStartup(fixture);
+            Console.WriteLine("PASS empty startup leaves fake feed transport untouched");
+            return 0;
+        }
         if (args is ["--workspace-contract"])
             return await WorkspaceContractCases.Run();
 
@@ -61,7 +71,9 @@ internal static class Program
             Console.WriteLine("PASS first-run Worldwide bootstrap and no-download guards");
             await BootstrapFailures(root);
             Console.WriteLine("PASS bootstrap failure, deferral, in-flight cancellation and manual recovery");
-            int passed = groups.Length + 3 + await WorkspaceCases.Run(root);
+            await FeedTcpCases.Run();
+            Console.WriteLine("PASS offline feed-entry TCP selection, validation, explicit execution, failure and timeout");
+            int passed = groups.Length + 4 + await WorkspaceCases.Run(root);
             Console.WriteLine($"{passed}/{passed} offline presentation groups passed.");
             Console.WriteLine($"Simulated cache fixtures: {root}");
             return 0;
@@ -254,6 +266,14 @@ internal static class Program
         Check.True(BrowserResults.Select(document, new(), BrowserDocument.Empty).FilterError != null);
     }
 
+    private static async Task VerifyEmptyStartup(Fixture fixture)
+    {
+        var empty = BrowserWorkspace.Empty;
+        Check.True(ReferenceEquals(empty, await BrowserDocument.BootstrapAsync(
+            new WorkspaceLoad(empty, null, true), empty, fixture.Feed, fixture.Clock, Token, allowDownload: false)));
+        Check.Equal(0, fixture.Transport.Ids.Count);
+    }
+
     private static async Task Bootstrap(string root)
     {
         using var fixture = new Fixture(Path.Combine(root, "bootstrap"));
@@ -262,6 +282,7 @@ internal static class Program
         Task<BrowserWorkspace> Start(WorkspaceLoad state, BrowserWorkspace current, CancellationToken token = default) =>
             BrowserDocument.BootstrapAsync(state, current, fixture.Feed, fixture.Clock, token);
         Check.True(fixture.Feed.ReadCache().GenerationsMissing);
+        await VerifyEmptyStartup(fixture);
         Check.True(ReferenceEquals(empty, await Start(loaded with { CanSave = false }, empty)));
         var imported = empty.Open(Open("synthetic-1"));
         Check.True(ReferenceEquals(imported, await Start(loaded, imported)));
