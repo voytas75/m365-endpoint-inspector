@@ -88,7 +88,7 @@ public sealed class BrowserDocument
     }
 
     public static async Task<BrowserWorkspace> BootstrapAsync(WorkspaceLoad loaded, BrowserWorkspace current,
-        WorldwideFeed feed, TimeProvider clock, CancellationToken token)
+        WorldwideFeed feed, TimeProvider clock, CancellationToken token, bool allowDownload = true)
     {
         token.ThrowIfCancellationRequested();
         if (!loaded.CanSave || current.Document.Snapshot != null)
@@ -97,7 +97,7 @@ public sealed class BrowserDocument
         token.ThrowIfCancellationRequested();
         if (cache.Snapshot is { } snapshot)
             return current.Open(DescribeCache(snapshot, cache, feed.CacheDirectory, clock.GetUtcNow()));
-        if (!cache.GenerationsMissing) return current;
+        if (!allowDownload || !cache.GenerationsMissing) return current;
         return current.Open(await DownloadAsync(feed, clock, token).ConfigureAwait(false));
     }
 

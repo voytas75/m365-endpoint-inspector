@@ -32,6 +32,12 @@ public partial class MainWindow : Window
     private CancellationTokenSource? operation;
     private TaskCompletionSource? operationFinished;
     private bool canSave, rendering, closing, closeReady, wasMaximized;
+    private FeedTcpSelection? feedTcp;
+#if OFFLINE_TCP_DEMO
+    private static readonly bool OfflineTcpDemo = true;
+#else
+    private static readonly bool OfflineTcpDemo = false;
+#endif
 
     private static string AppFolder(Environment.SpecialFolder folder, string name) =>
         Path.Combine(Environment.GetFolderPath(folder), "M365 Endpoint Inspector", name);
@@ -41,6 +47,11 @@ public partial class MainWindow : Window
         writer = new(store, TimeSpan.FromMilliseconds(500));
         InitializeComponent();
         DataContext = Build;
+        if (OfflineTcpDemo)
+        {
+            Title = $"OFFLINE TCP DEMO · {Build.WindowTitle}";
+            DownloadFeed.IsEnabled = ReachabilityAction.IsEnabled = false;
+        }
         HitsGrid.LayoutChanged += (_, _) => CaptureChanges();
         CommonGrid.LayoutChanged += (_, _) => CaptureChanges();
         SourceFields.Expanded += (_, _) => CaptureChanges();
@@ -74,6 +85,13 @@ public partial class MainWindow : Window
     private async void Restore(object sender, RoutedEventArgs e)
     {
         Loaded -= Restore;
+        if (OfflineTcpDemo)
+        {
+            IsEnabled = true;
+            await OpenAsync(token => BrowserDocument.OpenSynthetic(
+                Path.Combine(AppContext.BaseDirectory, "Demo", "synthetic-2.json"), Clock, token));
+            return;
+        }
         var (loaded, display) = await Task.Run(() =>
         {
             var state = store.Load();
@@ -107,7 +125,7 @@ public partial class MainWindow : Window
         {
             var current = view;
             await UpdateAsync("Checking for first-run Worldwide data…", token =>
-                BrowserDocument.BootstrapAsync(loaded, current, CreateFeed(), Clock, token));
+                BrowserDocument.BootstrapAsync(loaded, current, CreateFeed(), Clock, token, allowDownload: false));
         }
     }
 
@@ -253,6 +271,8 @@ public partial class MainWindow : Window
     private void ShowDetail(BrowserRow? row)
     {
         DetailPanel.DataContext = row;
+        feedTcp = FeedTcpSelection.For(view.Document.Snapshot, row?.Entry, OfflineTcpDemo);
+        FeedTcpAction.Visibility = feedTcp != null ? Visibility.Visible : Visibility.Collapsed;
         Targets.ItemsSource = row?.SearchableTargets.ToArray();
         Targets.SelectedIndex = Targets.Items.Count > 0 ? 0 : -1;
         TargetBar.Visibility = Targets.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -269,11 +289,18 @@ public partial class MainWindow : Window
 
     private void Reachability_Click(object sender, RoutedEventArgs e)
     {
+        if (OfflineTcpDemo) return;
         if (operation != null || closing) return;
         var targets = ReachabilityBatch.SelectedValues(HitsGrid.SelectedItems.Cast<BrowserRow>(),
             CommonGrid.SelectedItems.Cast<BrowserRow>());
         new ReachabilityWindow((Targets.SelectedItem as TargetChoice)?.Value, targets,
             view.Document.Snapshot, Selected<ServiceArea>(Area)) { Owner = this }.ShowDialog();
+    }
+
+    private void FeedTcp_Click(object sender, RoutedEventArgs e)
+    {
+        if (operation != null || closing || feedTcp == null) return;
+        new FeedTcpWindow(feedTcp) { Owner = this }.ShowDialog();
     }
 
     private string? PickFile(string title, bool csv = false)
@@ -331,6 +358,7 @@ public partial class MainWindow : Window
 
     private async void Download_Click(object sender, RoutedEventArgs e)
     {
+        if (OfflineTcpDemo) return;
         var current = view;
         await UpdateAsync("Checking Worldwide…", async token =>
         {

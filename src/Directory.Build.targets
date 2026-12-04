@@ -41,7 +41,7 @@
                              $(ProductRoot)tests/M365.EndpointInspector.Tests/Fixtures/synthetic-2.json"
                     Exclude="$(ProductRoot)src/**/obj/**;$(ProductRoot)src/**/bin/**;$(ProductRoot)src/**/*_wpftmp.csproj" />
     </ItemGroup>
-    <FingerprintProduct Root="$(ProductRoot)" Inputs="@(ProductInput)" BuildSettings="$(Configuration)|$(NETCoreSdkVersion)">
+    <FingerprintProduct Root="$(ProductRoot)" Inputs="@(ProductInput)" BuildSettings="$(Configuration)|$(NETCoreSdkVersion)|$(OfflineTcpDemo)">
       <Output TaskParameter="Fingerprint" PropertyName="ProductFingerprint" />
     </FingerprintProduct>
     <PropertyGroup>
